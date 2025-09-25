@@ -1,0 +1,322 @@
+<?php
+// cadastro_paciente.php
+session_start();
+require_once 'includes/header.php';
+$versao_pagina = "2.2 - Final com Todos os Campos + Funções";
+?>
+
+<div class="container my-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h2 class="h4 mb-0 text-center">Cadastrar Novo Paciente</h2>
+        </div>
+        <div class="card-body p-4">
+
+            <?php
+            if (isset($_SESSION['msg'])) { /* ... código dos alertas ... */
+            }
+            if (isset($_SESSION['error'])) { /* ... código dos alertas ... */
+            }
+            ?>
+
+            <form id="formCadastro" action="insert_pacientes.php" method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                <ul class="nav nav-tabs mb-4" id="myTab" role="tablist">
+                    <li class="nav-item" role="presentation"><button class="nav-link active" id="paciente-tab" data-bs-toggle="tab" data-bs-target="#dados-paciente" type="button" role="tab">Dados do Paciente</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" id="familiar-tab" data-bs-toggle="tab" data-bs-target="#dados-familiar" type="button" role="tab">Familiar/Responsável</button></li>
+                    <li class="nav-item" role="presentation"><button class="nav-link" id="financeiro-tab" data-bs-toggle="tab" data-bs-target="#dados-financeiro" type="button" role="tab">Financeiro/Convênio</button></li>
+                </ul>
+
+                <div class="tab-content" id="myTabContent">
+                    <div class="tab-pane fade show active" id="dados-paciente" role="tabpanel">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3"><label for="unidade_id" class="form-label">Unidade:</label><select name="unidade_id" id="unidade_id" class="form-select">
+                                    <option value="1">Masculina</option>
+                                    <option value="2">Feminina</option>
+                                    <option value="3">Unidade 3</option>
+                                </select></div>
+                            <div class="col-md-3"><label for="prontuario" class="form-label">Prontuário:</label><input name="prontuario" type="text" id="prontuario" class="form-control"></div>
+                            <div class="col-md-3"><label for="caixa" class="form-label">Caixa:</label><input name="caixa" type="text" id="caixa" class="form-control"></div>
+                            <div class="col-md-3"><label class="form-label">Cód. Interno:</label>
+                                <p class="form-control-plaintext">Automático</p>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12"><label for="nome_paciente" class="form-label">Nome Completo:</label><input name="nome_paciente" type="text" id="nome_paciente" class="form-control" required>
+                                <div class="invalid-feedback">O nome do paciente é obrigatório.</div>
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="nome_mae" class="form-label">Nome da Mãe:</label><input name="nome_mae" type="text" id="nome_mae" class="form-control"></div>
+                            <div class="col-md-6"><label for="nome_pai" class="form-label">Nome do Pai:</label><input name="nome_pai" type="text" id="nome_pai" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="data_internacao" class="form-label">Data de Internação:</label><input type="date" name="data_internacao" id="data_internacao" class="form-control" required>
+                                <div class="invalid-feedback">A data é obrigatória.</div>
+                            </div>
+                            <div class="col-md-6"><label for="hora_internacao" class="form-label">Hora:</label><input type="time" name="hora_internacao" id="hora_internacao" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4"><label for="regime_internacao" class="form-label">Regime:</label><select name="regime_internacao" id="regime_internacao" class="form-select">
+                                    <option value="Hospitalar">Hospitalar</option>
+                                    <option value="Hospital-Dia">Hospital-Dia</option>
+                                </select></div>
+                            <div class="col-md-4"><label for="carater_internacao" class="form-label">Caráter:</label><select name="carater_internacao" id="carater_internacao" class="form-select">
+                                    <option value="Urgencia/Emergencia Psiquiatrica">Urgência/Emergência</option>
+                                    <option value="Eletiva Psiquiatrica">Eletiva</option>
+                                </select></div>
+                            <div class="col-md-4"><label for="qtd_dias" class="form-label">Qtd. Dias:</label><input name="qtd_dias" type="number" id="qtd_dias" class="form-control"></div>
+                        </div>
+                        <hr class="my-4">
+                        <h5 class="mb-3">Dados Pessoais</h5>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="data_nascimento" class="form-label">Data de Nascimento:</label><input type="date" name="data_nascimento" id="data_nascimento" class="form-control"></div>
+                            <div class="col-md-6"><label for="escolaridade" class="form-label">Escolaridade:</label><select name="escolaridade" id="escolaridade" class="form-select">
+                                    <option value="Analfabeto">Analfabeto</option>
+                                    <option value="Fundamental">Fundamental</option>
+                                    <option value="Nivel Medio">Nível Médio</option>
+                                    <option value="Superior">Superior</option>
+                                </select></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="cpf_paciente" class="form-label">CPF:</label><input type="text" name="cpf_paciente" id="cpf_paciente" class="form-control" placeholder="000.000.000-00">
+                                <div id="cpf-status" class="form-text"></div>
+                            </div>
+                            <div class="col-md-6"><label for="rg_paciente" class="form-label">RG:</label><input type="text" name="rg_paciente" id="rg_paciente" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4"><label for="nacionalidade_pac" class="form-label">Nacionalidade:</label><input name="nacionalidade_pac" type="text" id="nacionalidade_pac" class="form-control"></div>
+                            <div class="col-md-4"><label for="naturalidade_pac" class="form-label">Naturalidade:</label><input name="naturalidade_pac" type="text" id="naturalidade_pac" class="form-control"></div>
+                            <div class="col-md-4"><label for="uf_pac" class="form-label">UF:</label><input name="uf_pac" type="text" id="uf_pac" class="form-control"></div>
+                        </div>
+                        <hr class="my-3">
+                        <h6 class="mb-3">Endereço do Paciente</h6>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-3"><label for="cep" class="form-label">CEP:</label><input type="text" name="cep_paciente" id="cep" class="form-control" placeholder="00000-000">
+                                <div id="cep-feedback" class="form-text"></div>
+                            </div>
+                            <div class="col-md-9"><label for="logradouro" class="form-label">Endereço (Rua, Av.):</label><input type="text" name="endereco_paciente" id="logradouro" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-5"><label for="bairro" class="form-label">Bairro:</label><input type="text" name="bairro_paciente" id="bairro" class="form-control"></div>
+                            <div class="col-md-5"><label for="cidade" class="form-label">Cidade:</label><input type="text" name="cidade_paciente" id="cidade" class="form-control"></div>
+                            <div class="col-md-2"><label for="uf" class="form-label">Estado (UF):</label><input type="text" name="uf_paciente" id="uf" class="form-control"></div>
+                        </div>
+                        <hr class="my-4">
+                        <h5 class="mb-3">Informações Familiares</h5>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-4"><label for="estado_civil_id" class="form-label">Estado Civil:</label><select name="estado_civil_id" id="estado_civil_id" class="form-select">
+                                    <option value="1">Solteiro</option>
+                                    <option value="2">Casado</option>
+                                    <option value="3">União Estável</option>
+                                    <option value="4">Divorciado</option>
+                                    <option value="5">Separado</option>
+                                    <option value="6">Viúvo</option>
+                                </select></div>
+                            <div class="col-md-4"><label for="filhos_paciente" class="form-label">Possui Filhos?</label><select name="filhos_paciente" id="filhos_paciente" class="form-select">
+                                    <option value="NÃO">Não</option>
+                                    <option value="SIM">Sim</option>
+                                </select></div>
+                            <div class="col-md-4"><label for="qtd_filhos" class="form-label">Quantos?</label><input type="number" name="qtd_filhos" id="qtd_filhos" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12"><label for="nome_do_conjugue" class="form-label">Nome do Cônjuge:</label><input name="nome_do_conjugue" type="text" id="nome_do_conjugue" class="form-control"></div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="dados-familiar" role="tabpanel">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-8"><label for="nome_familiar_responsavel" class="form-label">Nome do Familiar/Responsável:</label><input name="nome_familiar_responsavel" type="text" id="nome_familiar_responsavel" class="form-control" required>
+                                <div class="invalid-feedback">O nome do responsável é obrigatório.</div>
+                            </div>
+                            <div class="col-md-4"><label for="parentesco" class="form-label">Parentesco:</label><input name="parentesco" type="text" id="parentesco" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="cpf_familiar_responsavel" class="form-label">CPF do Responsável:</label><input type="text" name="cpf_familiar_responsavel" id="cpf_familiar_responsavel" class="form-control" placeholder="000.000.000-00"></div>
+                            <div class="col-md-6"><label for="rg_familiar_responsavel" class="form-label">RG do Responsável:</label><input type="text" name="rg_familiar_responsavel" id="rg_familiar_responsavel" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="tel_familiar_responsavel" class="form-label">Telefone:</label><input type="text" name="tel_familiar_responsavel" id="tel_familiar_responsavel" class="form-control" placeholder="(00) 00000-0000" required>
+                                <div class="invalid-feedback">O telefone do responsável é obrigatório.</div>
+                            </div>
+                            <div class="col-md-6"><label for="email_familiar_responsavel" class="form-label">E-mail:</label><input name="email_familiar_responsavel" type="email" id="email_familiar_responsavel" class="form-control">
+                                <div class="invalid-feedback">Por favor, insira um e-mail válido.</div>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <h5 class="mb-3">Informações Clínicas</h5>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="hd_cid" class="form-label">HD CID-Diagnóstico:</label><input type="text" name="hd_cid" id="hd_cid" class="form-control"></div>
+                            <div class="col-md-6"><label for="medico_responsavel" class="form-label">Médico Responsável:</label><input name="medico_responsavel" type="text" id="medico_responsavel" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12"><label for="indicacao_clinica" class="form-label">Indicação Clínica:</label><textarea name="indicacao_clinica" id="indicacao_clinica" class="form-control" rows="4"></textarea></div>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="dados-financeiro" role="tabpanel">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="plano_saude" class="form-label">Plano de Saúde:</label><select name="plano_saude" id="plano_saude" class="form-select">
+                                    <option value="Particular">Particular</option>
+                                    <option value="Bradesco">Bradesco</option>
+                                    <option value="Blue Med">Blue Med</option>
+                                    <option value="Outros">Outros</option>
+                                </select></div>
+                            <div class="col-md-6"><label for="numero_carteirinha" class="form-label">Número da Carteirinha:</label><input name="numero_carteirinha" type="text" id="numero_carteirinha" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6"><label for="data_validade_carteirinha" class="form-label">Validade Carteirinha:</label><input type="date" name="data_validade_carteirinha" id="data_validade_carteirinha" class="form-control"></div>
+                            <div class="col-md-6"><label for="numero_cartao_nacional_saude" class="form-label">Cartão Nacional de Saúde:</label><input name="numero_cartao_nacional_saude" type="text" id="numero_cartao_nacional_saude" class="form-control"></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12"><label for="observacao_clinica" class="form-label">Observações Gerais:</label><textarea name="observacao_clinica" id="observacao_clinica" class="form-control" rows="4"></textarea></div>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-12"><label for="foto" class="form-label">Foto do Paciente:</label><input type="file" name="foto" id="foto" accept="image/*" class="form-control"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" name="gravar" class="btn btn-primary me-2">Salvar Cadastro</button>
+                    <a href="lista_pacientes2.menu.php" class="btn btn-secondary">Voltar para Lista</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Validação do Bootstrap
+        const forms = document.querySelectorAll('.needs-validation');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', event => {
+                if (!form.checkValidity()) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+
+        // --- LÓGICA DAS MÁSCARAS ---
+        const applyMask = (element, maskFunction) => {
+            if (element) {
+                element.addEventListener('input', event => {
+                    event.target.value = maskFunction(event.target.value);
+                });
+            }
+        };
+        const cpfMask = value => value.replace(/\D/g, '').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        const cepMask = value => value.replace(/\D/g, '').replace(/^(\d{5})(\d)/, '$1-$2');
+        const phoneMask = value => {
+            let v = value.replace(/\D/g, '');
+            v = v.replace(/^(\d{2})(\d)/g, '($1) $2');
+            v = v.replace(/(\d)(\d{4})$/, '$1-$2');
+            return v;
+        };
+
+        // Aplicando as máscaras
+        applyMask(document.querySelector('#cpf_paciente'), cpfMask);
+        applyMask(document.querySelector('#cpf_familiar_responsavel'), cpfMask);
+        applyMask(document.querySelector('#cep'), cepMask);
+        applyMask(document.querySelector('#tel_familiar_responsavel'), phoneMask);
+
+        // --- LÓGICA DE BUSCA POR CEP (ViaCEP) ---
+        const cepInput = document.getElementById('cep');
+        if (cepInput) {
+            cepInput.addEventListener('blur', function() {
+                const cep = this.value.replace(/\D/g, '');
+                if (cep.length === 8) {
+                    const logradouroInput = document.getElementById('logradouro');
+                    const bairroInput = document.getElementById('bairro');
+                    const cidadeInput = document.getElementById('cidade');
+                    const ufInput = document.getElementById('uf');
+                    const cepFeedback = document.getElementById('cep-feedback');
+                    cepFeedback.textContent = 'Buscando endereço...';
+
+                    fetch(`https://viacep.com.br/ws/${cep}/json/`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.erro) {
+                                cepFeedback.textContent = 'CEP não encontrado.';
+                            } else {
+                                cepFeedback.textContent = '';
+                                logradouroInput.value = data.logradouro;
+                                bairroInput.value = data.bairro;
+                                cidadeInput.value = data.localidade;
+                                ufInput.value = data.uf;
+                            }
+                        })
+                        .catch(error => {
+                            cepFeedback.textContent = 'Erro ao buscar CEP.';
+                        });
+                } else {
+                    document.getElementById('cep-feedback').textContent = '';
+                }
+            });
+        }
+
+        // ==========================================================
+        // INÍCIO DA VALIDAÇÃO DE CPF MATEMÁTICA (LOCAL)
+        // ==========================================================
+
+        /**
+         * Função que valida o CPF matematicamente (dígitos verificadores).
+         * Retorna true se válido, false se inválido.
+         */
+        function validaCPF(cpf) {
+            cpf = cpf.replace(/[^\d]+/g, '');
+            if (cpf === '' || cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+
+            let soma = 0;
+            let resto;
+
+            for (let i = 1; i <= 9; i++) soma += parseInt(cpf.substring(i - 1, i)) * (11 - i);
+            resto = (soma * 10) % 11;
+            if (resto === 10 || resto === 11) resto = 0;
+            if (resto !== parseInt(cpf.substring(9, 10))) return false;
+
+            soma = 0;
+            for (let i = 1; i <= 10; i++) soma += parseInt(cpf.substring(i - 1, i)) * (12 - i);
+            resto = (soma * 10) % 11;
+            if (resto === 10 || resto === 11) resto = 0;
+            if (resto !== parseInt(cpf.substring(10, 11))) return false;
+
+            return true;
+        }
+
+        const cpfInput = document.getElementById('cpf_paciente');
+        if (cpfInput) {
+            const cpfStatus = document.getElementById('cpf-status');
+            cpfInput.addEventListener('blur', function() {
+                const cpfLimpo = this.value.replace(/\D/g, '');
+
+                if (cpfLimpo.length === 0) {
+                    cpfStatus.textContent = ''; // Limpa se o campo estiver vazio
+                    return;
+                }
+
+                // Apenas a validação matemática é chamada
+                if (validaCPF(cpfLimpo)) {
+                    cpfStatus.textContent = 'CPF matematicamente válido.';
+                    cpfStatus.className = 'form-text text-success';
+                } else {
+                    cpfStatus.textContent = 'CPF inválido. Verifique a digitação.';
+                    cpfStatus.className = 'form-text text-danger';
+                }
+            });
+        }
+    });
+</script>
+
+<div class="container text-center mt-4">
+    <small class="text-muted">
+        Versão do Formulário: <?= htmlspecialchars($versao_pagina); ?> |
+        Última Atualização: <?= date("d/m/Y H:i", filemtime(__FILE__)); ?>
+    </small>
+</div>
+
+<?php
+require_once 'includes/footer.php';
+?>

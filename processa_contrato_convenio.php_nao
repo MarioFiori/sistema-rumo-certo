@@ -1,0 +1,67 @@
+<?php
+// processa_contrato_convenio.php
+session_start();
+require_once 'conexao_db.php';
+require_once 'includes/options.php'; // Precisamos para o 'estado_civil'
+require_once 'vendor/autoload.php';
+
+use Dompdf\Dompdf;
+use Dompdf\Options;
+
+// 1. COLETA E VALIDA OS DADOS
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { die("Acesso inválido."); }
+$paciente_id = filter_input(INPUT_POST, 'paciente_id', FILTER_VALIDATE_INT);
+if (!$paciente_id) { die("ID do paciente inválido."); }
+
+// Dados que vieram do formulário
+$dados_contrato = [
+    'acomodacao' => $_POST['acomodacao'] ?? '',
+    'tipo_internacao' => $_POST['tipo_internacao'] ?? '',
+    'vencimento_lavanderia' => $_POST['vencimento_lavanderia'] ?? '',
+    'cidade_contrato' => $_POST['cidade_contrato'] ?? '',
+    'data_contrato' => $_POST['data_contrato'] ?? date('Y-m-d'),
+];
+
+try {
+    // 2. BUSCA OS DADOS DO PACIENTE NO BANCO
+    $stmt = $pdo->prepare("SELECT * FROM pacientes WHERE id = ?");
+    $stmt->execute([$paciente_id]);
+    $paciente = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$paciente) { die("Paciente não encontrado."); }
+    
+    // 3. PREPARA O LOGO (exatamente como no outro processador)
+    $caminho_logo = 'imagens/logo Rumo Certo Gande.png'; // <-- Altere para o caminho correto do seu logo
+    if (file_exists($caminho_logo)) {
+        $tipo_logo = pathinfo($caminho_logo, PATHINFO_EXTENSION);
+        $dados_logo = file_get_contents($caminho_logo);
+        $logo_base64 = 'data:image/' . $tipo_logo . ';base64,' . base64_encode($dados_logo);
+    } else {
+        $logo_base64 = '';
+    }
+
+    // 4. DEFINE QUAL ARQUIVO DE CONTEÚDO SERÁ USADO
+    $arquivo_conteudo = 'conteudo_contrato_convenio.php';
+
+    // 5. GERA O HTML COMPLETO USANDO O MOLDE BASE
+    ob_start();
+    // Todas as variáveis ($paciente, $dados_contrato, $logo_base64, $arquivo_conteudo)
+    // agora estão disponíveis para o arquivo base.
+    include 'documento_base.php';
+    $html_final = ob_get_clean();
+
+    // 6. GERA O PDF
+    $options = new Options();
+    $options->set('isHtml5ParserEnabled', true);
+    $options->set('defaultFont', 'DejaVu Sans');
+
+    $dompdf = new Dompdf($options);
+    $dompdf->loadHtml($html_final);
+    $dompdf->setPaper('A4', 'portrait');
+    $dompdf->render();
+    
+    $nome_arquivo = "Contrato_Convenio_" . preg_replace('/[^a-zA-Z0-9-]/', '_', $paciente['nome_paciente']);
+    $dompdf->stream($nome_arquivo, ["Attachment" => false]);
+
+} catch (Exception $e) {
+    die("Ocorreu um erro ao gerar o PDF: " . $e->getMessage());
+}
